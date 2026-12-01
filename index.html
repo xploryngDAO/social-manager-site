@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Social Manager · Gestão de publicações em redes</title>
+<meta name="description" content="Social Manager: painel, calendário, publicações e conexões para TikTok, Instagram, Facebook, multi-rede e YouTube.">
+<meta name="theme-color" content="#f6f6f8">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="assets/lavanda.css">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<!-- Tipografia local do Lavanda Minimal: DM Sans (dm-sans.woff2) e Roboto Flex (roboto-flex.woff2). -->
+<script src="assets/tema.js" defer></script>
+<script src="assets/painel.js" defer></script>
+<style>
+  /* Ajustes locais: o restante vem de assets/site.css, só com tokens do sistema. */
+  .lm-root { background: var(--lm-canvas); }
+  .top-nav .lm-chip--filter { min-block-size: 32px; }
+</style>
+</head>
+<body class="lm-root">
+<div class="top-site">
+  <nav class="top-nav" aria-label="Seções">
+    <a class="lm-btn lm-btn--sm" href="#/painel" data-aba="painel" aria-current="page">Painel</a>
+    <a class="lm-btn lm-btn--sm" href="#/calendario" data-aba="calendario">Calendário</a>
+    <a class="lm-btn lm-btn--sm" href="#/publicacoes" data-aba="publicacoes">Publicações</a>
+    <a class="lm-btn lm-btn--sm" href="#/conexoes" data-aba="conexoes">Conexões</a>
+    <button class="lm-btn lm-btn--sm" type="button" id="btnTema">Tema escuro</button>
+  </nav>
+
+  <header class="topo">
+    <div>
+      <p class="lm-eyebrow">Sistema OpenBot · redes sociais</p>
+      <h1>Social Manager</h1>
+      <p class="lm-lead">Plataforma para agendar e publicar vídeos curtos e anúncios em TikTok, Instagram, Facebook e YouTube, com calendário, estado de cada publicação e as conexões de cada rede.</p>
+    </div>
+  </header>
+
+  <div class="kpis">
+    <div class="lm-kpi"><span class="lm-kpi__label">Posts publicados</span><span class="lm-kpi__value">0</span><span class="lm-kpi__delta">conta sem histórico ainda</span></div>
+    <div class="lm-kpi"><span class="lm-kpi__label">Agendados</span><span class="lm-kpi__value">0</span><span class="lm-kpi__delta">pronto para agendar</span></div>
+    <div class="lm-kpi"><span class="lm-kpi__label">Redes conectadas</span><span class="lm-kpi__value">0<span class="lm-kpi__unit">de 5</span></span><span class="lm-kpi__delta">depende de autorização</span></div>
+    <div class="lm-kpi"><span class="lm-kpi__label">Alcance total</span><span class="lm-kpi__value">—</span><span class="lm-kpi__delta">aparece após a primeira publicação</span></div>
+  </div>
+
+  <section class="bloco" id="vista-painel">
+    <h2>Painel</h2>
+    <p class="lm-meta">Visão geral do que está em rascunho, agendado e publicado.</p>
+    <div class="lm-table-wrap">
+      <table class="lm-table">
+        <caption>Rascunhos carregados na conta</caption>
+        <thead>
+          <tr><th scope="col">Produto</th><th scope="col">Rede</th><th scope="col">Estado</th><th scope="col">Data</th></tr>
+        </thead>
+        <tbody id="linhasPainel"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="bloco" id="vista-calendario" hidden>
+    <h2>Calendário</h2>
+    <p class="lm-meta">Semana de exemplo com os melhores horários por rede. Clique em um horário para ver a dica.</p>
+    <div class="agenda" id="agenda" aria-label="Agenda semanal"></div>
+    <p class="lm-meta" id="dica" role="status" aria-live="polite">Escolha um horário na grade.</p>
+  </section>
+
+  <section class="bloco" id="vista-publicacoes" hidden>
+    <h2>Publicações</h2>
+    <p class="lm-meta">Lista com filtro por rede — a mesma visão da tela de publicações do sistema.</p>
+    <div class="lm-row" id="filtros" role="group" aria-label="Filtrar por rede"></div>
+    <div class="lm-table-wrap" style="margin-top:12px">
+      <table class="lm-table">
+        <thead>
+          <tr><th scope="col">Produto</th><th scope="col">Rede</th><th scope="col">Estado</th><th scope="col">Data</th></tr>
+        </thead>
+        <tbody id="linhasPosts"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="bloco" id="vista-conexoes" hidden>
+    <h2>Conexões</h2>
+    <p class="lm-meta">Cada rede tem o seu caminho: API oficial via Composio, multi-rede em uma chamada, ou publicação manual.</p>
+    <div class="grade" id="redes"></div>
+    <div class="lm-callout lm-callout--warning" style="margin-top:14px">
+      <p class="lm-callout__title">Conectar exige credencial</p>
+      <p>O botão de conexão do sistema abre a autorização da rede e devolve o token para o servidor. Esta página é estática: mostra o estado e o caminho de cada integração, sem guardar credencial.</p>
+    </div>
+  </section>
+
+  <div class="lm-callout lm-callout--warning">
+    <p class="lm-callout__title">Vitrine estática do sistema</p>
+    <p>A aplicação real roda em servidor Next.js, com a rota de conexão e o agendamento no backend. Quando a cota da Vercel liberar, ela volta para lá com domínio próprio; esta página continua sendo a porta de entrada pelo hub.</p>
+  </div>
+
+  <footer class="rodape">
+    <p>Social Manager · sistema criado no OpenBot. Página estática em Lavanda Minimal, servida pelo GitHub Pages e embutida no hub do Jarvis.</p>
+  </footer>
+</div>
+</body>
+</html>
