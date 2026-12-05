@@ -10,20 +10,24 @@
   "use strict";
 
   const PUBLICADOS = [
-    { produto: "PS5 Slim Disk + ASTRO BOT + GT7", rede: "YouTube", formato: "Shorts", estado: "Publicado", data: "04/12/2026", permalink: "https://www.youtube.com/shorts/IYk_BXzPtZE" },
-    { produto: "PS5 Slim Disk + ASTRO BOT + GT7", rede: "Instagram", formato: "Reels", estado: "Publicado", data: "04/12/2026", permalink: "https://www.instagram.com/reel/Dgi7oieiOeR/" },
+    { produto: "PS5 Slim Disk + ASTRO BOT + GT7", rede: "YouTube", formato: "Shorts", estado: "No ar", data: "04/12/2026", permalink: "https://www.youtube.com/shorts/IYk_BXzPtZE" },
+    { produto: "PS5 Slim Disk + ASTRO BOT + GT7", rede: "Instagram", formato: "Reels", estado: "No ar", data: "04/12/2026", permalink: "https://www.instagram.com/reel/Dgi7oieiOeR/" },
+    { produto: "PS5 Slim Disk + ASTRO BOT + GT7", rede: "TikTok", formato: "Vídeo", estado: "Sob análise", data: "05/12/2026", permalink: "https://www.tiktok.com/@marcelopenbot/video/7715840157013806337" },
+    { produto: "Aspirador WAP GTW Inox 20i", rede: "Instagram", formato: "Reels", estado: "No ar", data: "05/12/2026", permalink: "https://www.instagram.com/reel/Dgklfp6gHKZ/" },
+    { produto: "Aspirador WAP GTW Inox 20i", rede: "YouTube", formato: "Shorts", estado: "Não ficou no ar", data: "05/12/2026", permalink: null },
+    { produto: "Cicaplast Baume B5+ 40 ml", rede: "Instagram", formato: "Reels", estado: "No ar", data: "05/12/2026", permalink: "https://www.instagram.com/reel/DgklnZQTxET/" },
+    { produto: "Cicaplast Baume B5+ 40 ml", rede: "YouTube", formato: "Shorts", estado: "Não ficou no ar", data: "05/12/2026", permalink: null },
+    { produto: "Elseve Óleo Extraordinário 100 ml", rede: "Instagram", formato: "Reels", estado: "No ar", data: "05/12/2026", permalink: "https://www.instagram.com/reel/Dgkln-TqJM7/" },
+    { produto: "Elseve Óleo Extraordinário 100 ml", rede: "YouTube", formato: "Shorts", estado: "Não ficou no ar", data: "05/12/2026", permalink: null },
   ];
 
   const FILA = [
     { produto: "Camiseta Tommy Hilfiger NY Est 1985", estado: "Anúncio pausado", validade: "05/12/2026" },
     { produto: "Air fryer Mondial AFON 12L", estado: "Preço mudou · lote v2", validade: "27/11/2026" },
     { produto: "Álcool isopropílico Quimivida 1 L", estado: "Oferta mudou (pack de 2)", validade: "30/11/2026" },
-    { produto: "Aspirador WAP GTW Inox 20i", estado: "Preço mudou · lote v2", validade: "sem data no lote" },
     { produto: "Bebedouro Philco PBE16", estado: "Preço mudou · lote v2", validade: "27/11/2026" },
     { produto: "Brumate Hopsulator Trio", estado: "Preço mudou · lote v2", validade: "30/11/2026" },
     { produto: "Cesto de roupas Flow 50L", estado: "Não lido (captcha)", validade: "30/11/2026" },
-    { produto: "Cicaplast Baume B5 40 ml", estado: "Preço mudou · lote v2", validade: "30/11/2026" },
-    { produto: "Elseve Óleo Extraordinário 100 ml", estado: "Preço mudou · lote v2", validade: "30/11/2026" },
     { produto: "Escova secadora Philco PES19SG", estado: "Preço mudou · lote v2", validade: "27/11/2026" },
     { produto: "Fone Soundcore P20i", estado: "Preço mudou · lote v2", validade: "30/11/2026" },
     { produto: "Owala FreeSip 710 ml", estado: "Preço mudou · lote v2", validade: "sem data no lote" },
@@ -39,7 +43,7 @@
     { nome: "LinkedIn", via: "Composio · perfil Marcel OpenBot", agenda: "Post pela API", estado: "Conectada" },
     { nome: "X", via: "Upload-Post · @marcelopenbot", agenda: "Multi-rede em uma chamada", estado: "Conectada" },
     { nome: "Threads", via: "Upload-Post · @marcelopenbot", agenda: "Multi-rede em uma chamada", estado: "Conectada" },
-    { nome: "TikTok", via: "Composio · app Radar de Ofertas", agenda: "Aguardando aprovação do app no portal do TikTok", estado: "Sem conta" },
+    { nome: "TikTok", via: "Conta @marcelopenbot · publicação pelo navegador, no TikTok Studio", agenda: "Sem autorização de API: o perfil do Upload-Post está com tiktok vazio e o app Radar de Ofertas segue em revisão no portal do TikTok", estado: "Conectada, sem API" },
     { nome: "Bluesky", via: "Upload-Post", agenda: "Cadastro pendente: exige captcha humano", estado: "Não conectada" },
   ];
 
@@ -63,14 +67,18 @@
   function linhaPublicacao(p) {
     const tr = el("tr");
     const tdProduto = el("td");
-    const a = el("a", null, p.produto);
-    a.href = p.permalink;
-    a.rel = "noopener";
-    tdProduto.append(a, el("span", "lm-meta", " · " + p.formato));
+    if (p.permalink) {
+      const a = el("a", null, p.produto);
+      a.href = p.permalink;
+      a.rel = "noopener";
+      tdProduto.append(a, el("span", "lm-meta", " · " + p.formato));
+    } else {
+      tdProduto.append(el("span", null, p.produto), el("span", "lm-meta", " · " + p.formato));
+    }
     tr.append(tdProduto);
     tr.append(el("td", null, p.rede));
     const td = el("td");
-    td.append(chip(p.estado, "lm-chip--success"));
+    td.append(chip(p.estado, p.estado === "No ar" ? "lm-chip--success" : "lm-chip--warning"));
     tr.append(td);
     tr.append(el("td", null, p.data));
     return tr;
