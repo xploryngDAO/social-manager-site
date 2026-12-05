@@ -1,30 +1,55 @@
-/* Social Manager — navegação por abas, publicações, agenda e conexões. */
+/* Social Manager — navegação por abas, publicações, agenda e conexões.
+   Dados reais de 05/12/2026. Fonte de cada bloco:
+   - PUBLICADOS: Shared/ponte-afiliados/receipts-publicacao.jsonl (2 linhas, peça ps5-standard-edition v4).
+   - FILA: Shared/ponte-afiliados/queue.json (13 peças recebidas, 3 arquivadas) cruzada com
+     Shared/ponte-afiliados/revalidacao-precos-20261205.json (motivo do bloqueio e validade do preço).
+   - REDES: leitura de 05/12/2026 no Composio (COMPOSIO_MANAGE_CONNECTIONS: 6 contas ativas, TikTok
+     iniciado sem conta) e no Upload-Post (perfil default: X e Threads conectados, Bluesky vazio).
+   Nenhum número aqui é estimado: o que não foi medido aparece como não medido. */
 (() => {
   "use strict";
 
-  const POSTS = [
-    { produto: "Cafeteira Electrolux ECM25", rede: "TikTok", estado: "Rascunho", data: "—", hora: "18:00" },
-    { produto: "Sanduicheira Electrolux ESG20", rede: "Instagram", estado: "Rascunho", data: "—", hora: "12:00" },
-    { produto: "Monitor Gamer HQ32C180", rede: "YouTube", estado: "Rascunho", data: "—", hora: "20:00" },
-    { produto: "Purificador PE12P", rede: "Facebook", estado: "Rascunho", data: "—", hora: "09:00" },
-    { produto: "Cesto de Roupas Flow 50L", rede: "TikTok", estado: "Rascunho", data: "—", hora: "18:00" },
+  const PUBLICADOS = [
+    { produto: "PS5 Slim Disk + ASTRO BOT + GT7", rede: "YouTube", formato: "Shorts", estado: "Publicado", data: "04/12/2026", permalink: "https://www.youtube.com/shorts/IYk_BXzPtZE" },
+    { produto: "PS5 Slim Disk + ASTRO BOT + GT7", rede: "Instagram", formato: "Reels", estado: "Publicado", data: "04/12/2026", permalink: "https://www.instagram.com/reel/Dgi7oieiOeR/" },
+  ];
+
+  const FILA = [
+    { produto: "Camiseta Tommy Hilfiger NY Est 1985", estado: "Anúncio pausado", validade: "05/12/2026" },
+    { produto: "Air fryer Mondial AFON 12L", estado: "Preço mudou · lote v2", validade: "27/11/2026" },
+    { produto: "Álcool isopropílico Quimivida 1 L", estado: "Oferta mudou (pack de 2)", validade: "30/11/2026" },
+    { produto: "Aspirador WAP GTW Inox 20i", estado: "Preço mudou · lote v2", validade: "sem data no lote" },
+    { produto: "Bebedouro Philco PBE16", estado: "Preço mudou · lote v2", validade: "27/11/2026" },
+    { produto: "Brumate Hopsulator Trio", estado: "Preço mudou · lote v2", validade: "30/11/2026" },
+    { produto: "Cesto de roupas Flow 50L", estado: "Não lido (captcha)", validade: "30/11/2026" },
+    { produto: "Cicaplast Baume B5 40 ml", estado: "Preço mudou · lote v2", validade: "30/11/2026" },
+    { produto: "Elseve Óleo Extraordinário 100 ml", estado: "Preço mudou · lote v2", validade: "30/11/2026" },
+    { produto: "Escova secadora Philco PES19SG", estado: "Preço mudou · lote v2", validade: "27/11/2026" },
+    { produto: "Fone Soundcore P20i", estado: "Preço mudou · lote v2", validade: "30/11/2026" },
+    { produto: "Owala FreeSip 710 ml", estado: "Preço mudou · lote v2", validade: "sem data no lote" },
+    { produto: "Refil Acqua Pure Electrolux", estado: "Preço mudou · lote v2", validade: "30/11/2026" },
   ];
 
   const REDES = [
-    { nome: "TikTok", via: "Composio · TIKTOK_UPLOAD_VIDEO e TIKTOK_PUBLISH_VIDEO", agenda: "Publicação pela API", estado: "Não conectada" },
-    { nome: "Instagram", via: "Composio · INSTAGRAM_POST_IG_USER_MEDIA e PUBLISH", agenda: "Publicação pela API", estado: "Não conectada" },
-    { nome: "Facebook", via: "Composio · FACEBOOK_CREATE_POST e CREATE_PHOTO_POST", agenda: "Agendada por scheduled_publish_time", estado: "Não conectada" },
-    { nome: "Multi-rede", via: "Composio · UPLOAD_POST_ENQUEUE_POST e SCHEDULE_POST", agenda: "Uma chamada para todas as redes", estado: "Não conectada" },
-    { nome: "YouTube", via: "YouTube Studio, feito à mão", agenda: "Manual, sem API", estado: "Manual" },
+    { nome: "YouTube", via: "Composio · API oficial · canal @marcelopenbot", agenda: "Publicação pela API (Shorts e vídeo longo)", estado: "Conectada" },
+    { nome: "Instagram", via: "Composio · Graph API · @marcelopenbot", agenda: "Reels pela API", estado: "Conectada" },
+    { nome: "Facebook", via: "Composio · Página · Marcel Octaviano", agenda: "Post e foto na Página", estado: "Conectada" },
+    { nome: "Pinterest", via: "Composio · conta business marcelmyrobot", agenda: "Pin pela API", estado: "Conectada" },
+    { nome: "Reddit", via: "Composio · u/marcelopenbot", agenda: "Post em subreddit pela API", estado: "Conectada" },
+    { nome: "LinkedIn", via: "Composio · perfil Marcel OpenBot", agenda: "Post pela API", estado: "Conectada" },
+    { nome: "X", via: "Upload-Post · @marcelopenbot", agenda: "Multi-rede em uma chamada", estado: "Conectada" },
+    { nome: "Threads", via: "Upload-Post · @marcelopenbot", agenda: "Multi-rede em uma chamada", estado: "Conectada" },
+    { nome: "TikTok", via: "Composio · app Radar de Ofertas", agenda: "Aguardando aprovação do app no portal do TikTok", estado: "Sem conta" },
+    { nome: "Bluesky", via: "Upload-Post", agenda: "Cadastro pendente: exige captcha humano", estado: "Não conectada" },
   ];
 
   const DIAS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
   const HORAS = ["09:00", "12:00", "18:00", "20:00"];
   const DICAS = {
-    TikTok: "18h às 21h rende mais para vídeo curto de produto.",
+    YouTube: "20h de quinta a domingo é a janela mais longa de exibição.",
     Instagram: "12h e 19h concentram o maior alcance do dia.",
     Facebook: "9h e 13h funcionam melhor para público acima de 35 anos.",
-    YouTube: "20h de quinta a domingo é a janela mais longa de exibição.",
+    TikTok: "18h às 21h rende mais para vídeo curto de produto.",
   };
 
   const el = (tag, cls, txt) => {
@@ -35,26 +60,42 @@
   };
   const chip = (txt, variante) => el("span", "lm-chip" + (variante ? " " + variante : ""), txt);
 
-  function linha(p) {
+  function linhaPublicacao(p) {
     const tr = el("tr");
-    tr.append(el("td", null, p.produto));
+    const tdProduto = el("td");
+    const a = el("a", null, p.produto);
+    a.href = p.permalink;
+    a.rel = "noopener";
+    tdProduto.append(a, el("span", "lm-meta", " · " + p.formato));
+    tr.append(tdProduto);
     tr.append(el("td", null, p.rede));
     const td = el("td");
-    td.append(chip(p.estado, p.estado === "Rascunho" ? "lm-chip--warning" : "lm-chip--success"));
+    td.append(chip(p.estado, "lm-chip--success"));
     tr.append(td);
     tr.append(el("td", null, p.data));
     return tr;
   }
 
+  function linhaFila(p) {
+    const tr = el("tr");
+    tr.append(el("td", null, p.produto));
+    tr.append(el("td", null, "—"));
+    const td = el("td");
+    td.append(chip(p.estado, "lm-chip--warning"));
+    tr.append(td);
+    tr.append(el("td", null, p.validade));
+    return tr;
+  }
+
   function painel() {
     const corpo = document.getElementById("linhasPainel");
-    corpo.replaceChildren(...POSTS.map(linha));
+    corpo.replaceChildren(...FILA.map(linhaFila));
   }
 
   function publicacoes(filtro) {
     const corpo = document.getElementById("linhasPosts");
-    const itens = POSTS.filter((p) => !filtro || p.rede === filtro);
-    corpo.replaceChildren(...itens.map(linha));
+    const itens = PUBLICADOS.filter((p) => !filtro || p.rede === filtro);
+    corpo.replaceChildren(...itens.map(linhaPublicacao));
     if (!itens.length) {
       const tr = el("tr");
       const td = el("td", null, "Nenhuma publicação nesta rede.");
@@ -67,7 +108,7 @@
   function filtros() {
     const alvo = document.getElementById("filtros");
     let atual = "";
-    const redes = ["", ...new Set(POSTS.map((p) => p.rede))];
+    const redes = ["", ...new Set(PUBLICADOS.map((p) => p.rede))];
     redes.forEach((r) => {
       const b = el("button", "lm-chip lm-chip--filter", r || "Todas");
       b.type = "button";
@@ -96,7 +137,7 @@
           const b = el("button", "agenda__post", "melhor");
           b.type = "button";
           b.addEventListener("click", () => {
-            dica.textContent = d + " às " + h + " — " + DICAS.TikTok;
+            dica.textContent = d + " às " + h + " — " + DICAS.YouTube;
           });
           cel.append(b);
         } else {
@@ -104,7 +145,7 @@
           b.type = "button";
           b.setAttribute("aria-label", "Agendar " + d + " às " + h);
           b.addEventListener("click", () => {
-            dica.textContent = d + " às " + h + " está livre. Na aplicação real, este clique abre o agendamento da publicação.";
+            dica.textContent = d + " às " + h + " está livre. Nenhum horário está marcado hoje: publicação nova depende de autorização do operador.";
           });
           cel.append(b);
         }
@@ -119,16 +160,16 @@
       const card = el("article", "lm-card");
       const head = el("div", "lm-card__head");
       head.append(el("h3", null, r.nome));
-      head.append(chip(r.estado, r.estado === "Manual" ? "" : "lm-chip--warning"));
+      head.append(chip(r.estado, r.estado === "Conectada" ? "lm-chip--success" : "lm-chip--warning"));
       card.append(head);
       card.append(el("p", "lm-meta", r.via));
       card.append(el("p", "lm-meta", r.agenda));
       const pe = el("div", "lm-card__foot");
-      const b = el("button", "lm-btn lm-btn--sm", r.estado === "Manual" ? "Abrir o YouTube Studio" : "Conectar");
+      const b = el("button", "lm-btn lm-btn--sm", r.estado === "Conectada" ? "Ver conta" : "Como conectar");
       b.type = "button";
       b.addEventListener("click", () => {
-        b.textContent = r.estado === "Manual"
-          ? "Publicação manual: abra o Studio na aplicação"
+        b.textContent = r.estado === "Conectada"
+          ? "Já conectada: publica pela API"
           : "Conexão disponível na aplicação com servidor";
         b.disabled = true;
       });
